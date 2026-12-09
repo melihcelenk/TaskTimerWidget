@@ -54,7 +54,9 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
 3. **Uzaklaşınca durdur:** Ayarlarda aç/kapa ve dakika.
    Karar (S11 → B): görev uzaklaşma algılandığı anda durdurulur; o ana kadar sayılan süre görevde kalır.
    Karar (S12 → A): dönüşte ya da uyanınca görev kendiliğinden başlamaz; kartta "Uzaklaştığınız için durduruldu"
-   notu görünür, kullanıcı başlatınca kalkar. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
+   notu görünür, kullanıcı başlatınca kalkar.
+   Karar (S13 → A): ayar ilk kurulumda kapalı; açılınca eşik 5 dakika (değiştirilebilir); ayar açıkken ekran kilidi
+   görevi hemen durdurur. Uyku ve kapanma ayardan bağımsız her zaman durdurur. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
 
 ## Phase Breakdown (onaydan sonra)
 
@@ -62,6 +64,6 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
 |-----|----|-------|
 | 1 | Atomik kayıt, saatle sayma, kapanma/uyku'da durdurma (testlerle) | ⏳ Plan onayı bekliyor |
 | 2 | Ayarlar düğmesi ve `settings.json` | ⏳ Plan onayı bekliyor |
-| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | ⏳ MEW-5 S11–S13 ve plan onayı bekliyor |
+| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | ⏳ Plan onayı bekliyor (S11–S13 cevaplandı) |
 
 Branch: `feature/TTW-18-afk-shutdown` (`feature/TTW-about-links-empty-state`'ten; master'a dokunulmaz).
