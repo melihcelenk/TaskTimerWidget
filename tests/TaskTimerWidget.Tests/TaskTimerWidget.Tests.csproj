@@ -21,9 +21,10 @@
         <Using Include="Xunit" />
     </ItemGroup>
 
-    <!-- The widget family logic has no WinUI dependency; it is compiled here from the app's source. -->
+    <!-- The widget family logic and the About links have no WinUI dependency; they are compiled here from the app's source. -->
     <ItemGroup>
         <Compile Include="..\..\src\TaskTimerWidget\Family\*.cs" Link="Family\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\TaskTimerWidget\About\*.cs" Link="About\%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>

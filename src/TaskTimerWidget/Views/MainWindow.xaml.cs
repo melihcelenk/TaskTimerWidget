@@ -4,6 +4,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Windows.Graphics;
 using Windows.UI;
+using TaskTimerWidget.About;
 using TaskTimerWidget.ViewModels;
 using Serilog;
 using System.Linq;
@@ -408,12 +409,10 @@ namespace TaskTimerWidget
             // Developer
             panel.Children.Add(CreateAboutLine("Melih \u00C7elenk"));
 
-            // Email link
-            panel.Children.Add(CreateAboutLink("\u2709 info@melihcelenk.com", "mailto:info@melihcelenk.com"));
-
-            // Website & Rate links
-            panel.Children.Add(CreateAboutLink("\uD83C\uDF10 Website", "https://melihcelenk.github.io/TaskTimerWidget/"));
-            panel.Children.Add(CreateAboutLink("\u2B50 Rate", "https://apps.microsoft.com/detail/9NF0N9LN349G?hl=tr-tr&gl=TR&ocid=pdpshare"));
+            foreach (var link in AboutLinks.All)
+            {
+                panel.Children.Add(CreateAboutLink(link));
+            }
 
             flyout.Content = panel;
             flyout.Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Top;
@@ -451,16 +450,24 @@ namespace TaskTimerWidget
         /// <summary>
         /// Creates a styled HyperlinkButton for the About flyout.
         /// </summary>
-        private HyperlinkButton CreateAboutLink(string label, string uri)
+        private static HyperlinkButton CreateAboutLink(AboutLink link)
         {
-            return new HyperlinkButton
+            var linkColour = new SolidColorBrush(new Color { A = 255, R = 0x1A, G = 0x5A, B = 0xB8 });
+            var button = new HyperlinkButton
             {
-                Content = label,
-                NavigateUri = new System.Uri(uri),
+                Content = link.Label,
+                NavigateUri = link.Uri,
                 FontSize = 11,
-                Foreground = new SolidColorBrush(new Color { A = 255, R = 0x1A, G = 0x5A, B = 0xB8 }),
+                Foreground = linkColour,
                 Padding = new Thickness(0)
             };
+
+            // The flyout is always light green, but the hover and pressed colours follow the Windows theme: in the dark
+            // theme they are near white and the link disappeared under the pointer. They keep the link colour instead.
+            var pressedColour = new SolidColorBrush(new Color { A = 255, R = 0x10, G = 0x3C, B = 0x7C });
+            button.Resources["HyperlinkButtonForegroundPointerOver"] = linkColour;
+            button.Resources["HyperlinkButtonForegroundPressed"] = pressedColour;
+            return button;
         }
 
         /// <summary>

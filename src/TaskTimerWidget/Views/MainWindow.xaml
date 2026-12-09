@@ -385,7 +385,8 @@
         <StackPanel
             Grid.Row="1"
             VerticalAlignment="Center"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Stretch"
+            Margin="16,0"
             Spacing="12"
             x:Name="EmptyStatePanel">
             <TextBlock
@@ -402,7 +403,8 @@
                 Text="Click the + button to add your first task"
                 FontSize="12"
                 Foreground="#888888"
-                TextAlignment="Center" />
+                TextAlignment="Center"
+                TextWrapping="WrapWholeWords" />
         </StackPanel>
     </Grid>
 </Window>
