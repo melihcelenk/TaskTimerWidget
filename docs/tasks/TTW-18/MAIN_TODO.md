@@ -51,7 +51,7 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
    - Kapanırken ve uykuya geçerken çalışan görev durdurulup kaydedilir; açılışta `isRunning` işareti temizlenir.
 2. **Ayarlar düğmesi:** Alttaki `?` `+` `i` sırasına bir dişli düğmesi; açılan kutuda ayarlar. Ayarlar ayrı bir
    `settings.json`'da.
-3. **Uzaklaşınca durdur:** Ayarlarda aç/kapa ve dakika. Davranış ayrıntıları soru kartlarında (S01–S03).
+3. **Uzaklaşınca durdur:** Ayarlarda aç/kapa ve dakika. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
 
 ## Phase Breakdown (onaydan sonra)
 
@@ -59,6 +59,6 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
 |-----|----|-------|
 | 1 | Atomik kayıt, saatle sayma, kapanma/uyku'da durdurma (testlerle) | ⏳ Plan onayı bekliyor |
 | 2 | Ayarlar düğmesi ve `settings.json` | ⏳ Plan onayı bekliyor |
-| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | ⏳ S01–S03 ve plan onayı bekliyor |
+| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | ⏳ MEW-5 S11–S13 ve plan onayı bekliyor |
 
 Branch: `feature/TTW-18-afk-shutdown` (`feature/TTW-about-links-empty-state`'ten; master'a dokunulmaz).
