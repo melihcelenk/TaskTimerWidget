@@ -51,7 +51,8 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
    - Kapanırken ve uykuya geçerken çalışan görev durdurulup kaydedilir; açılışta `isRunning` işareti temizlenir.
 2. **Ayarlar düğmesi:** Alttaki `?` `+` `i` sırasına bir dişli düğmesi; açılan kutuda ayarlar. Ayarlar ayrı bir
    `settings.json`'da.
-3. **Uzaklaşınca durdur:** Ayarlarda aç/kapa ve dakika. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
+3. **Uzaklaşınca durdur:** Ayarlarda aç/kapa ve dakika.
+   Karar (S11 → B): görev uzaklaşma algılandığı anda durdurulur; o ana kadar sayılan süre görevde kalır. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
 
 ## Phase Breakdown (onaydan sonra)
 
