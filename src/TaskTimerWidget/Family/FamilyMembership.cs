@@ -19,21 +19,28 @@ namespace TaskTimerWidget.Family
 
         private readonly IFamilyWindow _window;
         private bool _hiddenByHub;
+        private bool _hubPresent;
 
         /// <summary>Creates the membership for a window.</summary>
         /// <param name="window">The timer's window.</param>
         public FamilyMembership(IFamilyWindow window)
         {
             _window = window ?? throw new ArgumentNullException(nameof(window));
+            _window.MinimizedChanged += (_, _) => ApplyTaskbar();
         }
 
-        /// <summary>The hub is present: leave the taskbar.</summary>
-        public void OnHubArrived() => _window.SetShownInTaskbar(false);
+        /// <summary>The hub is present: leave the taskbar, unless minimized.</summary>
+        public void OnHubArrived()
+        {
+            _hubPresent = true;
+            ApplyTaskbar();
+        }
 
         /// <summary>The hub was closed or crashed: come back to the taskbar and stay open (S04 → A).</summary>
         public void OnHubLeft()
         {
-            _window.SetShownInTaskbar(true);
+            _hubPresent = false;
+            ApplyTaskbar();
             if (_hiddenByHub)
             {
                 _hiddenByHub = false;
@@ -72,11 +79,23 @@ namespace TaskTimerWidget.Family
                 return false;
             }
 
+            // A minimized window is restored first: moving it while minimized does not change where it reopens (S07).
+            if (_window.IsMinimized)
+            {
+                _window.Restore();
+            }
+
             PlaceNextTo(request.Anchor, request.Edge);
             _hiddenByHub = false;
             _window.BringToFront();
             return true;
         }
+
+        /// <summary>
+        /// The window is on the taskbar unless the hub runs; a minimized window stays on the taskbar so it is never lost
+        /// (S07 → B).
+        /// </summary>
+        private void ApplyTaskbar() => _window.SetShownInTaskbar(!_hubPresent || _window.IsMinimized);
 
         private void PlaceNextTo(PixelRect anchor, Edge edge) =>
             _window.MoveTo(Placement.NextTo(anchor, edge, _window.Size, _window.WorkAreaAround(anchor), GAP));

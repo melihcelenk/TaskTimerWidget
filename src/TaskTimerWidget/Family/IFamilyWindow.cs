@@ -8,6 +8,12 @@ namespace TaskTimerWidget.Family
     /// </summary>
     public interface IFamilyWindow
     {
+        /// <summary>Raised when the window is minimized or restored.</summary>
+        event EventHandler? MinimizedChanged;
+
+        /// <summary>Whether the window is minimized.</summary>
+        bool IsMinimized { get; }
+
         /// <summary>The window's current size in physical pixels.</summary>
         PixelSize Size { get; }
 
@@ -32,5 +38,8 @@ namespace TaskTimerWidget.Family
 
         /// <summary>Shows and activates the window.</summary>
         void BringToFront();
+
+        /// <summary>Brings a minimized window back to its normal state, without activating it.</summary>
+        void Restore();
     }
 }
