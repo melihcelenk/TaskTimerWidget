@@ -14,6 +14,7 @@ namespace TaskTimerWidget.ViewModels
         private TaskItem _model;
         private bool _isActive;
         private long _totalElapsedSeconds;
+        private string _pauseNote = string.Empty;
 
         private ICommand? _startCommand;
         private ICommand? _pauseCommand;
@@ -74,6 +75,22 @@ namespace TaskTimerWidget.ViewModels
         }
 
         public string FormattedTime => _model.GetFormattedTime();
+
+        /// <summary>Why the task was paused without the user pausing it; empty otherwise (S12 A).</summary>
+        public string PauseNote
+        {
+            get => _pauseNote;
+            set
+            {
+                if (SetProperty(ref _pauseNote, value, nameof(PauseNote)))
+                {
+                    OnPropertyChanged(nameof(HasPauseNote));
+                }
+            }
+        }
+
+        /// <summary>Whether <see cref="PauseNote"/> is shown.</summary>
+        public bool HasPauseNote => !string.IsNullOrEmpty(_pauseNote);
 
         public string TimePercentage
         {

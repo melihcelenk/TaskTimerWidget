@@ -26,12 +26,23 @@ namespace TaskTimerWidget.Services
             try
             {
                 var storedTasks = await _storageService.LoadTasksAsync();
+                List<TaskItem> leftRunning;
                 lock (_lockObject)
                 {
                     _tasks.Clear();
                     _tasks.AddRange(storedTasks);
+                    leftRunning = _tasks.Where(t => t.IsRunning).ToList();
                 }
                 Log.Information($"Loaded {_tasks.Count} tasks from storage");
+
+                // A task still marked running was running when the app ended without pausing it (a shutdown or a
+                // crash); the time up to the last save is kept and the task is paused.
+                if (leftRunning.Count > 0)
+                {
+                    leftRunning.ForEach(t => t.IsRunning = false);
+                    await _storageService.SaveTasksAsync(_tasks);
+                    Log.Information($"Paused {leftRunning.Count} task(s) left running by the previous run");
+                }
             }
             catch (Exception ex)
             {

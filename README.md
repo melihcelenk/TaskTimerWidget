@@ -58,8 +58,11 @@
 - **Inline Rename**: Right-click to rename tasks in-place
 - **Drag & Drop Reorder**: Drag tasks to change their order
 - **Compact Mode**: Show only the active task for minimal screen usage
-- **Persistent Storage**: Tasks are saved locally
-- **Help & About**: Built-in tips and app information
+- **Persistent Storage**: Tasks are saved locally; a shutdown in the middle of a save cannot lose them
+- **Sleep & Shutdown Aware**: The running task pauses when the PC goes to sleep or shuts down
+- **Away Pause (optional)**: In Settings, pause the running task after a few minutes without keyboard or mouse input
+  or when the PC is locked. Only the time of the last input is checked; keys are never read
+- **Help, Settings & About**: Built-in tips, settings and app information
 - **Lightweight**: Minimal resource usage
 
 ## 🚀 Getting Started

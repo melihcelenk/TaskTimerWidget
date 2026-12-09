@@ -11,6 +11,8 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
         <PackageReference Include="xunit" Version="2.9.2" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+        <PackageReference Include="Serilog" Version="4.0.0" />
         <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -21,10 +23,14 @@
         <Using Include="Xunit" />
     </ItemGroup>
 
-    <!-- The widget family logic and the About links have no WinUI dependency; they are compiled here from the app's source. -->
+    <!-- These parts of the app have no WinUI dependency; they are compiled here from the app's source. -->
     <ItemGroup>
         <Compile Include="..\..\src\TaskTimerWidget\Family\*.cs" Link="Family\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\TaskTimerWidget\About\*.cs" Link="About\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\TaskTimerWidget\Models\*.cs" Link="App\Models\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\TaskTimerWidget\Services\*.cs" Link="App\Services\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\TaskTimerWidget\Settings\*.cs" Link="App\Settings\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\TaskTimerWidget\Timing\*.cs" Link="App\Timing\%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>

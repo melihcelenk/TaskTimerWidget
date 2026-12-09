@@ -1,6 +1,6 @@
 # Privacy Policy for TaskTimerWidget
 
-**Last Updated: October 30, 2025**
+**Last Updated: December 10, 2026**
 
 ## Overview
 
@@ -17,6 +17,7 @@ The App stores the following information **locally on your device only**:
 - **Task Names**: The names you give to your tasks
 - **Time Tracking Data**: Elapsed time for each task
 - **Task Settings**: Order and state of your tasks
+- **App Settings**: Whether "Pause when I'm away" is on and after how many minutes
 
 All data is stored in a local JSON file at:
 ```
@@ -24,6 +25,13 @@ All data is stored in a local JSON file at:
 ```
 
 This data **never leaves your device** and is **not transmitted to any servers**.
+
+### Away Pause (optional, off by default)
+
+When you turn on "Pause when I'm away" in Settings, the App asks Windows how long ago the last keyboard or mouse input
+was (the Windows `GetLastInputInfo` function) while a task is running, and it is told when the PC is locked. It does
+not see which keys are pressed or where the mouse is, does not hook keyboard or mouse input, and does not store or send
+any of this; it only pauses the running task.
 
 ### No Internet Connection Required
 

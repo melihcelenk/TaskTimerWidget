@@ -7,6 +7,7 @@ using Serilog.Extensions.Logging;
 using Microsoft.Windows.AppLifecycle;
 using TaskTimerWidget.Family;
 using TaskTimerWidget.Services;
+using TaskTimerWidget.Settings;
 using TaskTimerWidget.ViewModels;
 using WidgetFamily;
 using IProtocolActivatedEventArgs = Windows.ApplicationModel.Activation.IProtocolActivatedEventArgs;
@@ -63,7 +64,8 @@ namespace TaskTimerWidget
             var services = new ServiceCollection();
 
             // Register Services
-            services.AddSingleton<IStorageService, StorageService>();
+            services.AddSingleton<IStorageService>(_ => new StorageService(StorageService.DefaultDirectory));
+            services.AddSingleton(_ => new SettingsStore(StorageService.DefaultDirectory));
             services.AddSingleton<ITaskService, TaskService>();
 
             // Register ViewModels

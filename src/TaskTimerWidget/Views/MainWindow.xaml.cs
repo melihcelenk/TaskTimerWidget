@@ -37,6 +37,7 @@ namespace TaskTimerWidget
             InitializeWindow();
             InitializeViewModel();
             SubscribeToWindowEvents();
+            FollowSessionEvents();
         }
 
         /// <summary>
@@ -1541,6 +1542,7 @@ namespace TaskTimerWidget
         /// </summary>
         private void Window_Closed(object sender, WindowEventArgs args)
         {
+            StopFollowingSessionEvents();
             _viewModel?.Dispose();
             Log.Information("MainWindow closing");
         }

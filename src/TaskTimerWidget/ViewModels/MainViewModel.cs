@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Controls;
 using TaskTimerWidget.Models;
 using TaskTimerWidget.Services;
 using TaskTimerWidget.Helpers;
+using TaskTimerWidget.Settings;
+using TaskTimerWidget.Timing;
 using Serilog;
 
 namespace TaskTimerWidget.ViewModels
@@ -15,7 +17,13 @@ namespace TaskTimerWidget.ViewModels
     /// </summary>
     public class MainViewModel : ViewModelBase
     {
+        /// <summary>While a task runs it is saved this often; a stop, a shutdown or sleep saves at once.</summary>
+        private const int SAVE_INTERVAL_SECONDS = 10;
+
         private readonly ITaskService _taskService;
+        private readonly SettingsStore _settingsStore;
+        private readonly RunMonitor _runMonitor;
+        private int _secondsSinceSave;
         private TaskViewModel? _activeTask;
         private bool _isLoading;
         private string? _errorMessage;
@@ -69,9 +77,18 @@ namespace TaskTimerWidget.ViewModels
                 }
             });
 
-        public MainViewModel(ITaskService taskService)
+        /// <summary>The user's settings; change them through <see cref="SaveSettings"/>.</summary>
+        public AppSettings Settings { get; }
+
+        /// <summary>Raised when a task was paused without the user pausing it (away, locked, sleep).</summary>
+        public event EventHandler<TaskViewModel>? TaskPausedAutomatically;
+
+        public MainViewModel(ITaskService taskService, SettingsStore settingsStore)
         {
             _taskService = taskService ?? throw new ArgumentNullException(nameof(taskService));
+            _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
+            Settings = _settingsStore.Load();
+            _runMonitor = new RunMonitor(TimeProvider.System, new LastInputIdleClock(), () => Settings);
             Tasks = new ObservableCollection<TaskViewModel>();
 
             // Initialize timer for updating UI
@@ -159,32 +176,24 @@ namespace TaskTimerWidget.ViewModels
                 {
                     if (taskVm.IsRunning)
                     {
-                        // Pause the task
-                        taskVm.IsRunning = false;
-                        taskVm.IsActive = false;
+                        PauseRunningTask(taskVm, PauseReason.None);
                     }
                     else
                     {
-                        // Resume the task
-                        taskVm.IsRunning = true;
-                        taskVm.IsActive = true;
+                        StartTask(taskVm);
                     }
                 }
                 else
                 {
-                    // Different task is clicked
-                    // Pause previous active task
+                    // Different task is clicked: pause the previous active task
                     if (ActiveTask != null)
                     {
-                        ActiveTask.IsRunning = false;
-                        ActiveTask.IsActive = false;
+                        PauseRunningTask(ActiveTask, PauseReason.None);
                     }
 
-                    // Set new active task
                     SelectedTask = taskVm;
                     ActiveTask = taskVm;
-                    ActiveTask.IsActive = true;
-                    ActiveTask.IsRunning = true;
+                    StartTask(taskVm);
                 }
 
                 Log.Debug($"Task selected: {taskVm.Name}");
@@ -231,17 +240,115 @@ namespace TaskTimerWidget.ViewModels
         /// </summary>
         private void UpdateActiveTaskTimer()
         {
-            if (ActiveTask?.IsRunning == true)
+            var active = ActiveTask;
+            if (active?.IsRunning == true && !_runMonitor.IsRunning)
             {
-                var currentElapsed = ActiveTask.ElapsedSeconds + 1;
-                ActiveTask.UpdateElapsedDisplay(currentElapsed);
+                // Started by a path that does not go through StartTask.
+                _runMonitor.Start();
+            }
+            else if (active?.IsRunning != true && _runMonitor.IsRunning)
+            {
+                _runMonitor.Stop();
+            }
 
-                // Save the updated model to storage
-                _ = _taskService.UpdateTaskAsync(ActiveTask.GetModel());
+            if (active is not null && _runMonitor.IsRunning)
+            {
+                ApplyRunTick(active, _runMonitor.Tick());
             }
 
             // Recalculate and update percentages for all tasks
             UpdateTaskPercentages();
+        }
+
+        /// <summary>The PC was locked: with away pause on, the running task stops (S13 A).</summary>
+        public void OnSessionLocked() => ApplyEventToActiveTask(_runMonitor.OnLocked());
+
+        /// <summary>The PC is going to sleep: the running task stops and is saved.</summary>
+        public void OnSystemSuspending() => ApplyEventToActiveTask(_runMonitor.OnSuspending());
+
+        /// <summary>
+        /// The app is closing or Windows is shutting down: the running task is paused and saved with every second
+        /// counted, so nothing is lost and it is not left marked as running.
+        /// </summary>
+        public void PauseForExit()
+        {
+            if (ActiveTask?.IsRunning == true)
+            {
+                PauseRunningTask(ActiveTask, PauseReason.None);
+                Log.Information("Paused {Task} because the app is closing", ActiveTask.Name);
+            }
+        }
+
+        /// <summary>Saves the settings after the user changed <see cref="Settings"/>.</summary>
+        public void SaveSettings()
+        {
+            try
+            {
+                _settingsStore.Save(Settings);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error(ex, "Could not save the settings");
+            }
+        }
+
+        private void StartTask(TaskViewModel task)
+        {
+            task.PauseNote = string.Empty;
+            task.IsActive = true;
+            task.IsRunning = true;
+            _runMonitor.Start();
+            _secondsSinceSave = 0;
+        }
+
+        /// <summary>Counts the seconds not counted yet and pauses the task; pausing saves it.</summary>
+        private void PauseRunningTask(TaskViewModel task, PauseReason reason)
+        {
+            AddSeconds(task, _runMonitor.Stop());
+            MarkPaused(task, reason);
+        }
+
+        private void ApplyEventToActiveTask(RunTick tick)
+        {
+            if (ActiveTask is not null)
+            {
+                ApplyRunTick(ActiveTask, tick);
+            }
+        }
+
+        private void ApplyRunTick(TaskViewModel task, RunTick tick)
+        {
+            AddSeconds(task, tick.SecondsToAdd);
+            if (tick.StoppedBecause != PauseReason.None)
+            {
+                MarkPaused(task, tick.StoppedBecause);
+                Log.Information("Paused {Task}: {Reason}", task.Name, tick.StoppedBecause);
+                TaskPausedAutomatically?.Invoke(this, task);
+                return;
+            }
+
+            _secondsSinceSave += (int)tick.SecondsToAdd;
+            if (_secondsSinceSave >= SAVE_INTERVAL_SECONDS)
+            {
+                _secondsSinceSave = 0;
+                _ = _taskService.UpdateTaskAsync(task.GetModel());
+            }
+        }
+
+        private static void AddSeconds(TaskViewModel task, long seconds)
+        {
+            if (seconds > 0)
+            {
+                task.UpdateElapsedDisplay(task.ElapsedSeconds + seconds);
+            }
+        }
+
+        /// <summary>Marks the task paused; the running flag's change saves it.</summary>
+        private static void MarkPaused(TaskViewModel task, PauseReason reason)
+        {
+            task.IsActive = false;
+            task.IsRunning = false;
+            task.PauseNote = PauseNotes.For(reason);
         }
 
         /// <summary>
@@ -301,6 +408,7 @@ namespace TaskTimerWidget.ViewModels
         /// </summary>
         public void Dispose()
         {
+            PauseForExit();
             _timerUpdate?.Stop();
             _timerUpdate = null;
         }

@@ -58,12 +58,59 @@ GitHub: https://github.com/melihcelenk/TaskTimerWidget/issues/18
    Karar (S13 → A): ayar ilk kurulumda kapalı; açılınca eşik 5 dakika (değiştirilebilir); ayar açıkken ekran kilidi
    görevi hemen durdurur. Uyku ve kapanma ayardan bağımsız her zaman durdurur. Davranış ayrıntıları MyEverythingWidget `docs/tasks/MEW-5/questions/` S11–S13 kartlarında (kartlar orada, panoda görünsün diye).
 
-## Phase Breakdown (onaydan sonra)
+## Phase Breakdown
+
+Gereksinim (T62): Plan onaylandı ("Başla"); üç faz yapılır, ekran görüntüleri orantı ve UI standartları için incelenir.
 
 | Faz | İş | Durum |
 |-----|----|-------|
-| 1 | Atomik kayıt, saatle sayma, kapanma/uyku'da durdurma (testlerle) | ⏳ Plan onayı bekliyor |
-| 2 | Ayarlar düğmesi ve `settings.json` | ⏳ Plan onayı bekliyor |
-| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | ⏳ Plan onayı bekliyor (S11–S13 cevaplandı) |
+| 1 | Atomik kayıt, saatle sayma, kapanma/uyku'da durdurma | 🟢 Tamamlandı |
+| 2 | Ayarlar düğmesi ve `settings.json` | 🟢 Tamamlandı |
+| 3 | Uzaklaşınca durdur (`GetLastInputInfo` + kilit/uyku bildirimleri) | 🟢 Tamamlandı |
 
 Branch: `feature/TTW-18-afk-shutdown` (`feature/TTW-about-links-empty-state`'ten; master'a dokunulmaz).
+
+### Faz 1 — Kapanma ve uyku
+
+- `Services/AtomicFile.cs`: kayıt önce `tasks.json.tmp`'ye yazılır, diske boşaltılır (`Flush(true)`), sonra
+  `File.Replace` ile yerine konur; önceki sürüm `tasks.json.bak` olarak kalır. `Replace` desteklenmezse yedek kopyalanıp
+  yeni dosya taşınır.
+- `StorageService.LoadTasksAsync`: `tasks.json` boş, yarım ya da bozuksa `tasks.json.bak` okunur. İkisi de
+  okunamazsa dosya `tasks.unreadable-<zaman>.json` adıyla kenara alınır (sonraki kayıt üstüne yazamaz); kenara da
+  alınamazsa o çalışmada kayıt durdurulur.
+- `TaskService.InitializeAsync`: dosyada "çalışıyor" kalmış görev duraklatılır ve kaydedilir.
+- `Timing/RunMonitor.cs`: süre saatten sayılır (tıklar kaçsa da kayıp yok). Uyku bildirimi (`PBT_APMSUSPEND`,
+  modern standby için `RegisterSuspendResumeNotification`) görevi durdurur; bildirim kaçarsa iki tık arası 30 saniyeyi
+  geçince uyku sayılır ve görev son tıkta durur. Saat geri alınırsa sayım yeni saatten sürer.
+- `Interop/SessionEvents.cs`: pencereye gelen `WM_QUERYENDSESSION`/`WM_ENDSESSION`, `WM_POWERBROADCAST` ve
+  `WM_WTSSESSION_CHANGE` mesajları (Windows'un kendi bildirimleri; kanca yok).
+- Kapanırken (kapat düğmesi, Windows kapanması/oturum kapatma) çalışan görev o ana kadarki süreyle duraklatılıp
+  kaydedilir. Çalışırken kayıt 10 saniyede bir yapılır (önce her saniyeydi); durdurma, kapanma ve uyku anında kaydeder.
+
+### Faz 2 — Ayarlar
+
+- Dişli düğmesi başlık çubuğunda, küçült düğmesinin solunda (Sticky Notes gibi). İlk denemede alt sırada `i`'nin
+  yanındaydı; ekran görüntüsünde `+`'ya yapışık ve sağa yığılmış göründüğü için başlığa alındı, alt sıra `?` `+` `i`
+  olarak simetrik kaldı.
+- Ayarlar kutusu diğer kutularla aynı açık yeşil biçimde; içindeki denetimler Windows koyu temadayken de okunsun diye
+  açık temada. Aç/kapa düğmesi "On/Off" yazar (Windows dili değil; uygulama İngilizce).
+- `Settings/AppSettings.cs`, `Settings/SettingsStore.cs`: `settings.json`, `tasks.json` ile aynı klasörde, atomik
+  kayıt; okunamazsa varsayılanlar.
+
+### Faz 3 — Uzaklaşınca durdur
+
+- `Timing/LastInputIdleClock.cs`: `GetLastInputInfo`; yalnız son girişin zamanı okunur, yalnız görev çalışırken ve ayar
+  açıkken (her saniyelik tıkta). Klavye/fare kancası yok.
+- S11 B: eşik dolunca görev o anda durur, o ana kadarki süre kalır. S12 A: kendiliğinden devam etmez; kartta
+  "Paused while you were away" / "Paused when the PC was locked" / "Paused when the PC went to sleep" notu, görev
+  başlatılınca kalkar. S13 A: varsayılan kapalı, 5 dakika (1–240), ayar açıkken kilit hemen durdurur.
+- Gizlilik politikası ve README güncellendi (yalnız son giriş zamanı, cihazdan çıkmaz).
+
+### Testler
+
+- Birim: `tests/TaskTimerWidget.Tests/Storage`, `Timing`, `Settings` (yarım dosya, yedekten okuma, kenara alma,
+  çalışıyor işareti, saatle sayma, uyku boşluğu, saat geri alma, uzaklaşma eşiği, kilit, uyku, ayar kaydı).
+- Sandbox: ayar açılıp 1 dakikaya çekildi, görev başlatıldı, girdi kesildi; görev 60. saniyede durdu ve not göründü.
+  Ekran görüntüleri: MyEverythingWidget `docs/tasks/MEW-5/screens/ttw18-*.png`.
+- Doğrulanmayan: gerçek uyku, kilit ve Windows kapanması Sandbox'ta denenemedi (birim testleri ve kod yolu var);
+  kullanıcının bilgisayarında denenecek.

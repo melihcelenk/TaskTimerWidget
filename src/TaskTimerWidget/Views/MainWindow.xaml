@@ -24,6 +24,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- Compact Mode Toggle Button (Left) -->
@@ -57,9 +58,32 @@
                 VerticalAlignment="Center"
                 x:Name="TitleTextBlock" />
 
-            <!-- Minimize Button -->
+            <!-- Settings Button (TTW-18; in the title bar like Sticky Notes, the bottom row stays ? + i) -->
             <Button
                 Grid.Column="2"
+                x:Name="SettingsButton"
+                AutomationProperties.AutomationId="SettingsButton"
+                AutomationProperties.Name="Settings"
+                ToolTipService.ToolTip="Settings"
+                Width="24"
+                Height="24"
+                Margin="0,0,4,0"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Click="SettingsButton_Click"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+                <FontIcon Glyph="&#xE713;" FontSize="13" Foreground="#333333" />
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#C8C8C8"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#A8A8A8"/>
+                </Button.Resources>
+            </Button>
+
+            <!-- Minimize Button -->
+            <Button
+                Grid.Column="3"
                 x:Name="MinimizeButton"
                 Content="−"
                 Width="24"
@@ -80,7 +104,7 @@
 
             <!-- Close Button (Right, Minimal Padding) -->
             <Button
-                Grid.Column="3"
+                Grid.Column="4"
                 x:Name="CloseButton"
                 Content="✕"
                 Width="24"
@@ -136,8 +160,9 @@
                                 PointerReleased="TaskItem_PointerReleased"
                                 Tag="{Binding}">
 
-                                <Grid RowSpacing="8">
+                                <Grid>
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
@@ -174,7 +199,7 @@
                                     </Grid>
 
                                     <!-- Timer Display + Percentage (Bottom Row) -->
-                                    <Grid Grid.Row="1" ColumnSpacing="8">
+                                    <Grid Grid.Row="1" ColumnSpacing="8" Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -198,6 +223,17 @@
                                             Foreground="#999999"
                                             VerticalAlignment="Bottom" />
                                     </Grid>
+
+                                    <!-- Why the task was paused without the user pausing it (TTW-18, S12 A) -->
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        Margin="0,6,0,0"
+                                        AutomationProperties.AutomationId="PauseNote"
+                                        Text="{Binding PauseNote}"
+                                        Visibility="{Binding HasPauseNote, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        FontSize="11"
+                                        Foreground="#E3B055"
+                                        TextWrapping="WrapWholeWords" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
